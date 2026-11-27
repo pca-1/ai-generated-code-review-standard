@@ -1,142 +1,110 @@
 # Pull request review - AI-generated code
 
-Trim sections that do not apply to this change; do not delete a section that applies.
+## Blocking gate (any unchecked box blocks merge)
 
-## 1. Scope and contract
+- [ ] **Hallucination** - every import, API, method, constant and config key resolved against the repository; nothing assumed to exist
+- [ ] **Authorization** - authentication, role check and tenant filter present on every data path; no cross-tenant write
+- [ ] **Secrets and injection** - no hard-coded secret, no secret or PII in logs, no concatenated input reaching SQL, shell, template or HTML
+- [ ] **Failure paths** - every validation failure logs and informs the user; no silent return; loading flags and locks released in `finally`
+- [ ] **Scope** - no unrequested feature, no unrelated file, no disabled lint, test or security gate
 
-- [ ] Change matches the requirement; no unrequested features, no unrelated files
-- [ ] No conflict with existing interfaces, components or data contracts
+If any box cannot be checked because the repository-wide dependency graph was not examined, state that explicitly in the description: architecture and coupling risk remain unconfirmed.
 
-## 2. Hallucination (AI-specific)
+---
 
-- [ ] Every import, module and path resolves inside this repository
-- [ ] Every API, method, parameter, enum and config key actually exists
-- [ ] No deprecated API used as current practice; version matches this stack
-- [ ] Cross-project snippets reconciled with local symbols and contracts
-- [ ] No claimed cleanup, rollback or logging that the code does not perform
+## Full checklist
 
-## 3. Authorization and PII
+The full checklist is the same order as `instructions/ai-generated-code-review.instructions.md`. Trim rows that do not apply; do not delete a row that does.
 
-- [ ] Authentication and role checks present on every data path
-- [ ] Row-level and tenant filters present; no cross-tenant leakage
-- [ ] PII masked in responses and logs; secrets never logged
-- [ ] Sensitive fields encrypted at rest
-
-## 4. Security
-
-- [ ] No hard-coded secrets; secret scan passed
-- [ ] No SQL, shell, template or XSS injection; input parameterized or escaped
-- [ ] No path traversal from user-supplied segments
-- [ ] Unsafe deserialization, weak randomness and disabled certificate validation absent
-- [ ] Uploads validated by extension, MIME and content
-- [ ] Dependency audit passed; no abandoned or disproportionate package
-- [ ] CORS not over-permissive
-
-## 5. Distributed reliability
+### Distributed reliability
 
 - [ ] Writes idempotent; duplicate submission produces no side effect
-- [ ] Every external call has a timeout, bounded retry with jitter, and protection against cascading failure
-- [ ] Cache handles penetration, breakdown, avalanche and dual-write inconsistency
-- [ ] Transactions short; large reads and writes paginated or batched
-- [ ] MQ handles loss, duplicates, ordering and dead letters; Redis avoids big keys and blocking commands
-- [ ] Distributed locks: TTL longer than the work, renewal, guaranteed release
+- [ ] External calls have timeout, bounded retry with jitter, cascade protection
+- [ ] Cache handles penetration, breakdown, avalanche, dual-write inconsistency
+- [ ] MQ handles loss, duplicates, ordering, dead letters; Redis avoids big keys and blocking commands
+- [ ] Distributed locks: TTL longer than work, renewal, guaranteed release
+- [ ] Transactions short; reads and writes paged or batched
 
-## 6. Business logic and boundaries
+### Business logic
 
-- [ ] Null, empty, zero, negative, oversized, duplicated and nonexistent input handled
-- [ ] Failures log and inform the user; no silent return
-- [ ] Conditions, state transitions, amounts, tax, inventory and idempotency rules correct
+- [ ] Null, empty, zero, negative, oversized, duplicated, nonexistent input handled
+- [ ] Conditions, state transitions, amounts, tax, inventory, idempotency correct
 - [ ] No existing business invariant broken
 
-## 7. Async, concurrency, resources
+### Async and resources
 
 - [ ] No missing await; no promise used as a value
-- [ ] Loading flags, locks and handles released via try/finally
 - [ ] Exceptions logged, never swallowed
-- [ ] No race condition, deadlock, out-of-order application, or resource leak
+- [ ] No race, deadlock, ordering error or resource leak
 - [ ] No N+1 queries
 
-## 8. Observability
+### Tests and CI
 
-- [ ] Error logs carry context; no vague messages
-- [ ] Trace ID propagated across services
-- [ ] Metrics and alerts added for new failure modes
-- [ ] Log levels appropriate; no debug logging in production
+- [ ] Tests can actually fail; failure-path cases covered
+- [ ] No gate deleted or bypassed for CI
+- [ ] Migration scripts validated and reversible
 
-## 9. Test validity
+### Observability
 
-- [ ] Tests can actually fail; no same-shape mock assertions
-- [ ] Failure-path and boundary cases covered
-- [ ] No test, lint or security gate deleted or bypassed for CI
+- [ ] Error logs contextual; trace ID propagated; metrics and alerts for new failure modes
+- [ ] No debug logging in production
 
-## 10. Compatibility, configuration, i18n
+### Compatibility
 
 - [ ] Payload changes backward compatible
-- [ ] Feature flags have fallback and stale branches cleaned
+- [ ] Feature flags have fallback; stale branches removed
 - [ ] Multi-language and multi-tenant behavior correct
 
-## 11. Architecture and domain boundaries
+### Architecture
 
-- [ ] Layering respected; no business rules, SQL or transactions in controllers; no reverse dependency
-- [ ] No module cycles; cross-module calls go through public contracts
-- [ ] Aggregate and context boundaries stable; domain logic in the domain layer
-- [ ] Events carry ID, version and idempotency key; not treated as synchronous results
-- [ ] Online, offline and background work isolated with bulkheads
-- [ ] Sharding routing centralized; model changes consider archival and evolution
-- [ ] No re-implementation of shared capabilities (locks, ID generation, storage)
+- [ ] Layering and dependency direction respected; no cycles
+- [ ] No business rules, SQL or transactions in controllers or consumers
+- [ ] Aggregate boundaries stable; domain logic in the domain layer
+- [ ] Events carry ID, version, idempotency key; not treated as synchronous results
+- [ ] Bulkhead isolation between online and offline work
+- [ ] Sharding routing centralized; model changes consider archival
+- [ ] No re-implementation of shared locks, ID generation or storage
 
-## 12. Code hygiene
+### Code hygiene
 
 - [ ] Follows repository structure, naming and conventions
-- [ ] No oversized functions, meaningless names, hard-coded constants or dead code
-- [ ] No unused imports or leftover commented blocks
+- [ ] No oversized function, hard-coded constant or dead code
 
-## 13. Platform shells (keep only what applies)
+### Agent and human risk
 
-### Web
+- [ ] Change reviewable on its own; no batch-induced review fatigue
+- [ ] CI and infrastructure files untouched, or change explicitly justified
+- [ ] Reviewer read the diff instead of trusting the output
 
-- [ ] DOM timing, form submit defaults, event propagation, debounce and z-index verified
+---
 
-### Mini program
+## Platform shells (keep only what applies)
 
-- [ ] Privacy declaration, domain allowlist, page stack, lifecycle callbacks unbound
+### Frontend (`instructions/frontend/`)
 
-### Mobile (Android / iOS / Flutter / RN)
+- [ ] DOM and event binding after readiness; no unclickable overlay
+- [ ] Form buttons have explicit type; no unintended submit
+- [ ] Debounce and throttle on scroll, resize, input, search
+- [ ] Mini program: privacy declaration, domain allowlist from config, cache schema versioned, lifecycle callbacks unbound
 
-- [ ] Callbacks, timers, streams cancelled on page destruction; no context leak
-- [ ] Permissions requested on demand; rejection and permanent denial handled; privacy consent first
+### Mobile (`instructions/mobile/`)
+
+- [ ] Callbacks, timers, streams cancelled on teardown; no context leak
+- [ ] Permissions on demand; refusal and permanent denial handled; privacy consent first
 - [ ] No IO, decoding or heavy computation on the main thread
-- [ ] Local storage encrypted; database migration present
-- [ ] Bridge null checks and parameter types validated
-- [ ] High-version APIs guarded; versions compared numerically
-- [ ] Certificate validation enabled; pinning; weak-network retry
-- [ ] List recycling, image compression, memory cap
-- [ ] Offline sync conflict handling
-- [ ] OTA signature and rollback
-- [ ] Multi-process, push, background isolation
-- [ ] Obfuscation, ABI slices, SDK conflicts checked
-- [ ] Pixel scaling, dark mode, font scaling, keyboard occlusion
+- [ ] Sensitive storage encrypted; database migration present
+- [ ] Bridge calls null-checked and typed
+- [ ] Certificate validation enabled; weak-network retry defined
+- [ ] OTA signature and rollback; release build free of debug logs and PII
 
-## 14. Agent-risk recheck
-
-- [ ] Change reviewable on its own; no review fatigue from batch PRs
-- [ ] Provenance clear; no unauthorized edit to CI or infrastructure files
-- [ ] No defect masked by a confident tone
-
-## 15. Developer second-order risk
-
-- [ ] Reviewer actually read the diff instead of trusting the output
-
-## Missing global view
-
-- [ ] If the repository-wide dependency graph was not examined: architecture and coupling risk declared unconfirmed
+---
 
 ## Author self-assessment
 
-> Risks this change may carry:
+> Risks this change may carry, and what could not be verified:
 
 ## Decision
 
 - [ ] Pass
 - [ ] Fix and re-review
-- [ ] Reject - HIGH severity finding present
+- [ ] Reject - blocking gate item failed
