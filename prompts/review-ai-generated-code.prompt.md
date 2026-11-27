@@ -1,8 +1,7 @@
 ---
 mode: 'agent'
-description: 'Review an AI-generated diff against the full-risk baseline: 16 risk categories, fixed 15-step order, risk levels and merge gate.'
+description: 'Review an AI-generated diff against the core baseline: 12 risk categories, fixed 15-step order, risk levels and merge gate.'
 ---
-
 # Review AI-generated code
 
 Review the diff or files I provide as work from someone who has never seen this repository. Do not sample; follow the fixed order.
@@ -22,7 +21,7 @@ Review the diff or files I provide as work from someone who has never seen this 
 11. Compatibility: payload compatibility, feature-flag fallback, i18n, multi-tenancy.
 12. Architecture: layer violations, reverse dependencies, cycles, aggregate boundaries, event contracts, bulkhead isolation, sharding routing.
 13. Code hygiene: naming, function size, hard-coded values, dead code, layout conventions.
-14. Platform shells: apply only the relevant web, mini program or mobile section.
+14. Platform shells: apply the frontend instruction file for web and mini program files, the mobile instruction file for native and Flutter files, and skip both for backend-only changes.
 15. Agent-risk recheck: batch size, unrelated or infrastructure files touched, confident tone masking defects.
 
 ## Missing global view
