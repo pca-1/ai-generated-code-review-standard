@@ -1,0 +1,24 @@
+name: AI-Generated Code Review
+
+description: Full-risk review baseline for AI-generated code - 16 risk categories, fixed 15-step review order, risk levels with merge-gate policy, generation-time constraints and a PR checklist. Covers backend DDD microservices, web frontend, mini programs and Android/iOS/Flutter/RN.
+
+tags:
+  - ai-generated-code
+  - code-review
+  - security
+  - architecture
+  - pull-request
+
+items:
+  - path: instructions/ai-generated-code-review.instructions.md
+    kind: instruction
+  - path: instructions/ai-generated-code-review.zh-CN.instructions.md
+    kind: instruction
+  - path: prompts/review-ai-generated-code.prompt.md
+    kind: prompt
+  - path: prompts/constrain-ai-generated-code.prompt.md
+    kind: prompt
+
+display:
+  order: manual
+  show_badge: true
